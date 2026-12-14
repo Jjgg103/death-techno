@@ -1,0 +1,14 @@
+clave,valor
+z_min,-300.0
+z_max,3700.0
+ancho,1200.0
+z_suburbios,1000.0
+z_puerta,1900.0
+z_tunel_cerrado,2150.0
+z_fin_ciudad,2830.0
+z_fin_carretera,3558.0
+refugio_x,-115.5
+refugio_z,3580.0
+z_lobo,1060.0
+z_bifurcacion,2294.0
+z_toma_puerta,1730.0

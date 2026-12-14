@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Death-Techno: mapa y modelos</title>
+<meta name="claude:search" content="Visor de los modelos 3D de un juego low-poly, mostrados uno por uno desde dos ángulos, con su tamaño y una descripción, y un selector para verlos con gráficos de estilo PS1, PS2 o PS3. Se pasa de un modelo a otro con botones, flechas del teclado o pestañas por categoría. Debajo, escenas del juego en los tres estilos y un mapa cenital con la distribución de todos los objetos. Es como la hoja de modelos o el catálogo de assets de un videojuego.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121115;--panel:#1c1a21;--ink:#ece8f0;--ink2:#a59fae;--carne:#a24bc4;--rojo:#e0434f;--linea:#2e2b35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(24px,3.4vw,34px)}
+.ancho{max-width:1240px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 8px}
+header p{color:var(--ink2);margin:8px 0 0;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 14px}
+nav button{font:600 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--linea);border-radius:22px;padding:10px 18px;min-height:44px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--carne);border-color:var(--carne);color:#fff}
+.modo{display:flex;gap:0;margin:0 0 14px;width:max-content;border:1px solid var(--linea);border-radius:22px;overflow:hidden}
+.modo button{font:600 15px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--panel);border:0;padding:10px 20px;min-height:44px;cursor:pointer}
+.modo button[aria-pressed=true]{background:var(--rojo);color:#fff}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+section.juego{margin-top:44px}
+section.juego p{color:var(--ink2);max-width:75ch}
+.par{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.par figure{margin:0}.par img{display:block;width:100%;height:auto;border-radius:6px}
+.par figcaption{color:var(--ink2);font-size:14px;padding:4px 2px 0}
+@media(max-width:600px){.par{grid-template-columns:1fr}}
+button:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.visor{background:#28292f;border-radius:10px;overflow:hidden;position:relative}
+.visor img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
+.flecha{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(18,17,21,.75);color:var(--ink);font-size:24px;cursor:pointer}
+.flecha.izq{left:10px}.flecha.der{right:10px}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:16px 2px 6px}
+.ficha h2 span{color:var(--ink2);font-size:.55em;font-family:"IBM Plex Sans",sans-serif;font-weight:400;margin-left:10px}
+.medidas{color:var(--ink2);font-size:15px;text-align:end}
+.medidas b{color:var(--ink);font-size:20px;font-weight:600}
+.ficha p{grid-column:1/-1;margin:0;max-width:75ch}
+.ficha .ver{grid-column:1/-1;color:var(--ink2);font-size:14px}
+.tiras{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 6px}
+.tiras button{flex:none;scroll-snap-align:start;width:150px;padding:0;border:2px solid transparent;border-radius:8px;background:#28292f;cursor:pointer;color:var(--ink2);font:13px "IBM Plex Sans",sans-serif;text-align:start;overflow:hidden}
+.tiras button img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:left}
+.tiras button span{display:block;padding:5px 8px 7px}
+.tiras button[aria-current=true]{border-color:var(--rojo);color:var(--ink)}
+section.mapa{margin-top:44px;padding:32px 0 48px;background:#fff;color:#191919}
+section.mapa p{color:#555;max-width:75ch}
+section.mapa img{width:100%;height:auto;display:block;margin-top:18px}
+.nota{color:var(--ink2);font-size:14px;margin:18px 0 0}
+@media(max-width:600px){.ficha{grid-template-columns:1fr}.medidas{text-align:start}.flecha{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<header class="ancho">
+  <h1>Death-Techno · los modelos, uno a uno</h1>
+  <p>Cada objeto del mundo, fotografiado solo y desde dos ángulos con las mismas piezas que en el juego, pero con luz de día y sin niebla. Usa las flechas o las teclas ← y → para pasar de uno a otro, y el selector para cambiar entre las tres calidades gráficas que se pueden elegir en el menú del juego: PS1 (el aspecto original), PS2 (la de por defecto) y PS3. Más abajo hay escenas del juego en los tres estilos y el mapa con la distribución de todo.</p>
+</header>
+
+<main class="ancho">
+  <div class="barra">
+    <nav id="cats" aria-label="Categorías"></nav>
+    <div class="modo" role="group" aria-label="Gráficos">
+      <button data-m="ps1" aria-pressed="false">PS1</button>
+      <button data-m="ps2" aria-pressed="true">PS2</button>
+      <button data-m="ps3" aria-pressed="false">PS3</button>
+    </div>
+  </div>
+  <p class="nota" id="nota-modo"></p>
+  <div class="visor">
+    <img id="foto" alt="">
+    <button class="flecha izq" id="ant" aria-label="Modelo anterior">‹</button>
+    <button class="flecha der" id="sig" aria-label="Modelo siguiente">›</button>
+  </div>
+  <div class="ficha">
+    <h2 id="nombre"></h2>
+    <div class="medidas" id="medidas"></div>
+    <p id="desc"></p>
+    <div class="ver" id="pos"></div>
+  </div>
+  <div class="tiras" id="tiras" aria-label="Modelos de la categoría"></div>
+  <p class="nota">Las medidas son la caja que contiene el modelo (ancho × alto × fondo, en metros), con raíces, zarcillos y vallas incluidos. Las plantas y las ruinas cambian de forma y tamaño en cada ejemplar: esto es uno de ellos.</p>
+</main>
+
+<section class="juego ancho">
+  <h2>En el juego: PS1, PS2 y PS3</h2>
+  <p>Las mismas escenas, desde el mismo punto, con las tres calidades. El PS2 renderiza a 960×540 en lugar de 480×270, con antialiasing, sin el temblor de los vértices ni la deformación de las texturas, con texturas de 256×256 filtradas, luz por píxel, brillo húmedo en la carne y el doble de detalle en las mallas. El PS3 se dibuja a la resolución de la pantalla con texturas de 512×512 con relieve (venas, corteza, juntas, ventanas), sombras del sol, luz de cielo y rebote, contraluz en las hojas, un borde de luz de luna, resplandor en lo que brilla, pelaje suave en el lobo y el triple de detalle. Las capturas se han hecho sin ventana; las de PS1 están ampliadas a píxeles.</p>
+  <div id="pares"></div>
+</section>
+
+<section class="mapa">
+  <div class="ancho">
+    <h2>Dónde está cada cosa</h2>
+    <p>Vista desde el cielo de los 3788 objetos del mundo. La carretera va del desierto, a la izquierda, al refugio, a la derecha. Arriba se ven las tres familias juntas, con los eventos del trayecto; debajo, un panel por tipo de objeto, todos a la misma escala.</p>
+    <img src="mapa/mapa.png" alt="Mapa cenital de la distribución de objetos de Death-Techno, con una vista general por familias y un panel por tipo de objeto" loading="lazy">
+  </div>
+</section>
+
+<script>
+{
+const C = {
+  vegetacion: "Vegetación", ruinas: "Ruinas", implementos: "Implementos", criaturas: "Criaturas",
+};
+const M = [
+  ["vegetacion","arbol_frondoso","Árbol frondoso",[14.6,15.4,14.1],"Nuevo, a partir de las referencias de árboles de copa ancha. Tronco con raíces y ramas, y una copa de racimos de hojas recortadas (no bolas): se distinguen las hojas, las de dentro son más oscuras y la copa se mece con el viento. Brilla con la humedad. 299 entre la zona tranquila y la ciudad."],
+  ["vegetacion","arbol_frondoso_magenta","Árbol frondoso de hojas magenta",[13.8,14.4,13.1],"La variante del bosque de carne: hojas magenta con borde amarillo, como el coleo de la referencia."],
+  ["vegetacion","arbol_frondoso_jarras","Árbol frondoso con jarras",[16.3,14.1,15.6],"Uno de cada tres árboles del bosque lleva plantas jarra colgando de las ramas, que se balancean."],
+  ["vegetacion","baobab","Baobab",[15.6,24.7,13.6],"Referencia del baobab: tronco liso en botella y ramas cortas con racimos de hojas arriba. En la transición del desierto al bosque y en la zona tranquila: 37."],
+  ["vegetacion","pino","Pino",[6.9,15.6,7.6],"Tronco rojizo recto, verticilos de ramas en cono con penachos de agujas y alguna piña. Sobre todo en el bosque de después de la ciudad (240) y algunos en la ciudad (30)."],
+  ["vegetacion","pino_maquina","Pino máquina",[11.5,13.9,10.7],"El mismo modelo que la planta mecánica pino, pero quieto: dormido entre los pinos del bosque (26)."],
+  ["vegetacion","coleo","Coleo",[1.8,2,2.1],"Referencia del coleo: tallos con pares de hojas dentadas cruzados en cada nudo, magenta con borde verde y amarillo. 240 en el bosque."],
+  ["vegetacion","begonia","Begonia",[3.5,0.9,3.2],"Referencia de la begonia rex: hojas grandes casi a ras de suelo, con franjas plateadas y rosas. 120."],
+  ["vegetacion","anturio","Anturio",[2.3,2,2.4],"Referencia del anturio: hojas en corazón verde oscuro y espatas rojas muy brillantes, con su espádice amarillo. 130."],
+  ["vegetacion","planta_jarra","Planta jarra",[3,1.7,4.4],"Referencias de Nepenthes: roseta de hojas y urnas moteadas en el suelo, con el peristomio estriado, la boca oscura y la tapa. 70."],
+  ["vegetacion","orquidea_garza","Orquídea garza",[1.4,1.9,1.5],"Referencia de la orquídea garza: flores blancas con alas de flecos sobre varas finas. Brillan un poco de noche. 113."],
+  ["vegetacion","clavel","Clavel",[1.1,1.2,0.9],"Referencia del clavel: mata de hojas finas y flores de pétalos rizados rojos y blancos. 100 en la zona tranquila."],
+  ["vegetacion","helecho","Helecho",[4.3,1.6,3.1],"Rehecho: frondas con foliolos recortados que se arquean y se mecen. 380 en el bosque y la zona tranquila."],
+  ["vegetacion","roca_con_musgo","Roca con musgo",[2.9,2.1,3.4],"Referencia de las piedras cubiertas de musgo: roca, almohada de musgo y matas de hierba. 150."],
+  ["vegetacion","hierba_seca","Hierba seca",[9.5,1.5,10],"Referencia del pinar con hierba seca: corros de matas altas y doradas en el desierto. En el bosque, la misma hierba es verde. 384 corros, y 281 manchas de hojarasca en el suelo."],
+  ["vegetacion","suculentas","Suculentas",[1.3,0.6,1.3],"Referencias de la echeveria: rosetas de hojas carnosas lavanda con el borde rosa. 87 en el desierto."],
+  ["vegetacion","cactus","Cactus",[1.3,3.1,1.8],"Referencias de cactus: columnas estriadas en grupo, o un tronco con brazos. 67 en el desierto. En PS3 tienen espinas: en cada costilla, areolas con borra blanquecina, una espina central larga y varias radiales, de color paja con la punta parda (las de abajo, más viejas, grises)."],
+  ["vegetacion","corazon_espinoso","Corazón espinoso",[9.1,6.4,7.1],"La especie de tu boceto. Bulbo rojo carne que late con doble golpe, sobre un tallo, con una corona de filamentos que se mecen, roseta de hojas en punta, zarcillos espinosos en arco y hojas espinosas que se arrastran por el suelo. Hay 65 en la ciudad."],
+  ["vegetacion","corazon_espinoso_2","Corazón espinoso (otro ejemplar)",[6.7,6.6,7],"El mismo diseño con otra semilla: cambian el número de zarcillos y hojas, la altura y la inclinación del corazón."],
+  ["vegetacion","arbol_de_carne","Árbol de carne",[14.8,18.7,15.3],"Tronco curvo hinchado en la base, raíces como venas, branquias y apéndices colgantes. Ahora la copa son lóbulos de carne más pequeños envueltos en racimos de hojas que se mecen. 170."],
+  ["vegetacion","senuelo","Señuelo",[3,3.1,2.6],"La planta engañosa: corola de pétalos carnosos con un brillo rojo tenue en el centro que late e imita voces. 70, casi todos junto a la carretera. En PS1 y PS2 el centro es una bola roja; en PS3 es la cabeza roja de un bebé que mira hacia la carretera, para que quien pasa crea que hay un niño en peligro."],
+  ["vegetacion","senuelo_cabeza","Señuelo: cabeza de bebé (PS3)",[1.1,1.2,1],"Solo en PS3. Primer plano del centro del señuelo, de cara y de espaldas: una cabeza de recién nacido toda roja que llora con los ojos cerrados, que late y de la que salen las voces. Los tonos van de casi negro (boca, pestañas, el hueco de las orejas) a rosado (mofletes y frente), con la nuca en sombra y venas oscuras en el cráneo.","ps3"],
+  ["vegetacion","senuelo_cabeza_2","Señuelo: cabeza de bebé, otra variante (PS3)",[1.3,1.4,1.2],"Solo en PS3. Otra de las cuatro variantes, con otro tamaño, otra inclinación y otras venas. Una de las cuatro duerme con la boca cerrada.","ps3"],
+  ["vegetacion","hongo","Hongo",[4.4,5.3,4.4],"Pie torneado y sombrero con el borde vuelto; láminas de carne por debajo. Suelta nubes de esporas. 90."],
+  ["vegetacion","planta_de_tentaculos","Planta de tentáculos",[2.9,3.4,3.4],"Mata de tentáculos que se curvan en la punta. Ahora hay menos (260), para dejar sitio a las plantas nuevas."],
+  ["vegetacion","costilla_del_tunel","Costilla del túnel",[22.6,15.2,14.1],"Costillas de carne que se cierran sobre la carretera. Ahora arriba hay racimos de hojas y cortinas de hiedra que cuelgan y se mecen, como en la referencia del túnel verde. 100."],
+  ["vegetacion","arbol_muerto","Árbol muerto",[2.6,7.6,1.2],"Tronco seco con tres ramas, en el desierto. Aún es de los modelos antiguos."],
+  ["ruinas","casa","Casa en pie",[8.7,6.6,9.5],"Casa de los suburbios: puerta y ventanas con marco, ventanas tapiadas, puerta entornada, tejado de chapa a dos aguas con planchas caídas, chimenea y valla. Ahora con humedad y musgo al pie de los muros y, en algunas, hiedra que cuelga del alero."],
+  ["ruinas","casa_hundida","Casa con el tejado hundido",[16,6.1,15.4],"Nueva. Un faldón del tejado ha cedido y se ha caído dentro, con las planchas sueltas y escombros. Es una de cada tres casas en pie."],
+  ["ruinas","casa_derrumbada","Casa derrumbada",[11.9,6.9,10.8],"Muros rotos a trozos con musgo en lo alto y el tejado hundido dentro. En la mitad ha crecido un árbol seco entre los escombros (como en la foto del muro de piedra con árboles). 21 de las 70 casas."],
+  ["ruinas","edificio_balcones","Bloque con balcones",[16.7,56,30.9],"Inspirado en las fotos del bloque derrumbado y de la ciudad en la niebla. Un forjado asoma en cada planta, pilastras en las esquinas y balcones con antepecho o barandilla (algunos rotos, colgando de la fachada), con plantas. Tejado con remate roto o con un jardín salvaje de matas y árboles, y cortinas de vegetación que caen por la fachada. 64 en la ciudad."],
+  ["ruinas","edificio_balcones_2","Bloque con balcones (otro)",[29.1,35.2,31.5],"Otro bloque: más bajo y ancho, con remate roto, hierros y enredaderas de carne."],
+  ["ruinas","edificio_esqueleto","Esqueleto de hormigón",[24.2,48.9,20.4],"Inspirado en las torres de la ciudad tomada por la selva. Las plantas de abajo siguen cerradas; arriba ha caído la fachada y solo quedan los forjados (algunos partidos y colgando) y los pilares, varios rotos con los hierros a la vista. Quedan trozos de fachada en alguna planta, con vegetación que cuelga de los bordes y árboles arriba. 36."],
+  ["ruinas","edificio_derrumbado","Edificio derrumbado",[28.4,54,26.3],"Inspirado en las fotos de los terremotos. Una parte sigue en pie y baja en escalón; la otra se ha venido abajo en capas, forjados apilados que resbalan hacia fuera sobre un montón de escombros con pilares que asoman. En el corte se ven las plantas abiertas, forjados colgando y hierros. 41."],
+  ["ruinas","edificio_derrumbado_2","Edificio derrumbado (otro)",[33.7,33.2,29.0],"Otro derrumbe, más bajo. El montón de escombros se ha cubierto de matas y a veces de un árbol."],
+  ["ruinas","rampa_de_escombros","Rampa de escombros",[30.5,8.4,70.2],"Un edificio se derrumbó sobre la avenida y el camino sube por sus restos: bloques de hormigón, losas de forjado inclinadas a los lados y trozos de fachada tumbados con sus ventanas de verdad (huecos, alféizares, algún marco torcido y hierros en el borde roto)."],
+  ["ruinas","edificio_inclinado","Edificio inclinado",[22.6,49.1,22.7],"Bloque vencido hacia un lado, como el rascacielos de la referencia de la ciudad bajo la lluvia, con pocos balcones y cortinas de vegetación. 29."],
+  ["ruinas","rascacielos_en_pie","Rascacielos en pie",[19.7,102.3,22.1],"La mitad de la puerta de la ciudad: 95 m, un forjado en cada planta, remate roto con hierros, matas arriba y cortinas de vegetación de hasta 25 m. Una máquina araña patrulla arriba."],
+  ["ruinas","rascacielos_inclinado","Rascacielos inclinado",[53.3,86,19.2],"La otra mitad: se ha caído sobre el primero y forma el arco sobre la carretera. Ventanas de verdad que siguen la inclinación; lo que cuelga cae en vertical y, bajo el voladizo, las venas cuelgan libres o se tienden entre dos agarres. La cara por la que trepa la máquina queda sin vegetación."],
+  ["ruinas","puerta_con_lianas","La Puerta con sus lianas",[69.7,108,22.3],"Las dos torres juntas: lianas y venas tendidas entre ellas hacen su catenaria y sueltan hebras, siempre a más de 9 m sobre la carretera."],
+  ["ruinas","muro_de_piedra","Muro de piedra",[13.3,5.8,16.8],"Nuevo, para el desierto. Inspirado en la foto del muro de piedra en el bosque: una hilera de estancias con ventanucos cuadrados y dintel, la parte alta rota a trozos, tabiques que bajan en escalón y lo que queda del muro de delante. Cuanto más cerca del bosque, más musgo, hiedra y algún árbol. 64."],
+  ["ruinas","templo","Templo",[14.7,8.8,12.5],"Nuevo. Inspirado en la foto del templo en la selva: basamento escalonado, escalinata, cámara de piedra con puerta y dos ventanas oscuras, friso de glifos tallados, cornisa y techo de losas (alguna caída al pie). Musgo, matas y cortinas de hiedra cerca del bosque."],
+  ["ruinas","templo_desierto","Templo en el desierto",[15.9,8.4,15.9],"El mismo templo lejos del bosque: casi sin vegetación. Hay 58 templos en total."],
+  ["ruinas","poste_de_la_luz","Poste de la luz",[6,7.5,0.5],"Poste de madera de los suburbios; algunos están caídos hacia fuera de la carretera."],
+  ["ruinas","refugio","Refugio de AJ",[30.3,12,25],"El final del trayecto: casa de tablones con tejado de chapa, chimenea, luz dentro, depósito de agua, generador y antena."],
+  ["implementos","maquina_antigua","Máquina antigua",[6.8,16,8.5],"Generador de la era de las aves de acero, de chapa remachada y oxidada: celosías en diagonal, arco con engranajes de latón, manómetros, rueda de válvula, rejillas y una chimenea con bobina de latón. Se asienta en el terreno, un poco hundida e inclinada. La moto choca contra ella."],
+  ["implementos","coche_abandonado","Coche abandonado (berlina)",[2.7,1.7,4.7],"Berlina de los ochenta con la pintura descolorida y comida por el óxido. Capó y puertas cerrados, abiertos o arrancados; cristales rotos, asientos dentro, ruedas pinchadas o sueltas y hierba seca alrededor. Se apoya en el terreno según tenga ruedas o no. En PS3, la chapa es redondeada, como en las fotos de referencia: aristas suaves, capó y techo abombados, esquinas redondeadas vistas desde arriba y pintura lisa con desconchones de óxido. Además, el parabrisas está en telaraña o con un boquete de bordes dentados, las ventanillas cuarteadas, quedan restos de cristal en el marco y migas en el suelo, y lleva retrovisores y limpiaparabrisas. En PS3, debajo lleva la mecánica hecha en FreeCAD (herramientas/cad/coches_cad.py): piso con túnel y nervios, largueros, pasos de rueda, suspensión, frenos, motor, escape y depósito; el frente es hueco y abierto por debajo, como en un coche de verdad. Con el capó abierto o sin él se ve el motor del CAD."],
+  ["implementos","coche_compacto","Coche compacto",[4.1,1.7,2.4],"Utilitario de tres puertas, más corto y alto que la berlina, con el portón trasero. Mismo deterioro: pintura descolorida, cristales rotos, piezas que faltan. En PS3, el cristal trasero cuarteado y las migas de las ventanillas en la tierra. Debajo, la mecánica del compacto en FreeCAD: motor transversal, palieres, eje torsional con muelles y escape por el túnel."],
+  ["implementos","coche_desguazado","Coche desguazado",[4.5,1.6,3.1],"Carrocería vaciada: sin ruedas, sin capó ni cristales, posada en el suelo sobre los bajos, como en un desguace. En PS3, la chapa redondeada y algún diente de cristal en el marco; debajo, lo que queda de la mecánica CAD (a veces sin motor, escape, depósito o radiador)."],
+  ["implementos","coche_clasico","Coche clásico",[2.4,1.9,4],"Coche de los años veinte abandonado en el desierto: caja abierta, radiador alto, faros de cubo, aletas curvas, ruedas de radios y el parabrisas de marco. Alguna aleta caída medio enterrada en la arena."],
+  ["implementos","coche_volcado","Coche volcado",[2.3,1.4,4.2],"Una berlina panza arriba, apoyada en el techo, con las ruedas al aire. En PS3, los faros rotos dejan esquirlas en el aro, y se ven los bajos de FreeCAD en vez de una tapa plana."],
+  ["implementos","coche_volcado_sedan","Berlina volcada: los bajos (PS3)",[1.9,1.4,4.6],"Solo en PS3. Los bajos de la berlina hechos en FreeCAD: piso con el túnel del cardán y nervios estampados, largueros, el árbol de transmisión con su apoyo central, el puente trasero con el diferencial y las ballestas, el escape con resonador, silenciador transversal y cola, el depósito con sus cinchas y el hueco de la rueda de repuesto.","ps3"],
+  ["implementos","chasis_sedan","Mecánica de la berlina (FreeCAD)",[1.6,0.7,4.3],"Solo en PS3. Todas las piezas que modela herramientas/cad/coches_cad.py para la berlina, sin la carrocería: motor longitudinal (bloque, cárter, culata, tapa de balancines, colectores, carburador y filtro de aire, alternador, poleas, ventilador), radiador con manguitos, batería, caja de cambios, McPherson delante (trapecio, muelle, amortiguador, mangueta, disco y pinza), cremallera con fuelles, barra estabilizadora, cuna, tambores detrás. También en herramientas/cad/salida/sedan.FCStd y .step.","ps3"],
+  ["implementos","chasis_sedan_bajos","Mecánica de la berlina, por debajo (FreeCAD)",[1.6,0.7,4.3],"Solo en PS3. La misma mecánica boca abajo: el piso, los largueros, el escape, el depósito, el puente trasero y la suspensión.","ps3"],
+  ["implementos","chasis_compacto","Mecánica del compacto (FreeCAD)",[1.6,0.7,3.7],"Solo en PS3. Motor transversal con la caja de cambios al lado, palieres con fuelles, electroventilador, caja del filtro de plástico, eje torsional detrás con brazos tirados, muelles y amortiguadores, escape por el túnel y silenciador longitudinal. También en herramientas/cad/salida/compacto.FCStd y .step.","ps3"],
+  ["implementos","chasis_compacto_bajos","Mecánica del compacto, por debajo (FreeCAD)",[1.6,0.7,3.7],"Solo en PS3. La mecánica del compacto boca abajo.","ps3"],
+  ["implementos","moto_de_aj","Moto de AJ con Perro",[2.2,1.9,2.9],"Moto clásica con sidecar color caqui: motor bóxer de cilindros con aletas, dos escapes, depósito con rodilleras, asiento de muelles, ruedas de radios con tacos, caja de herramientas en el morro del sidecar, rueda de repuesto en la parrilla y faro. AJ lleva gorro de aviador, gafas y bufanda, y sujeta el manillar con los guantes: los brazos siguen al manillar cuando gira. Perro es un husky robot de placas blancas y grises con ojos y franjas azules que brillan. Desde la cámara de AJ no se ve su cabeza; sí las manos. En PS3, las piezas son redondeadas: casco del sidecar liso, guardabarros abombados, caja de herramientas de cantos suaves, barras tubulares, muelles de verdad en los amortiguadores y el asiento, y pintura caqui lisa como la de la Ural de la referencia."],
+  ["implementos","perro","Perro",[0.45,0.75,0.65],"El husky robot que va en el sidecar (referencia: arte/imagenes/implementos), en las tres calidades. Es un cachorro: cuerpo pequeño y redondo, patas cortas y gruesas con zarpas grandes de deditos redondos, cuello corto y la cabeza grande para el cuerpo. Placas blancas y gris oscuro, juntas de disco con anillos azules que brillan; mueve la cabeza y la cola. Frente abombada oscura con la cara blanca, el pico oscuro entre los ojos, manchas blancas de cejas y antifaz; ojos grandes y redondos, azules, con pupila y un brillo; hocico corto con la trufa negra; orejas anchas de punta redondeada e interior claro, un collar de placas y una cola corta y tupida."],
+  ["criaturas","maquina_arana","Máquina araña",[7.2,5.9,5.7],"Camina por los tejados de la ciudad. Hay 18 en los edificios y una en el rascacielos."],
+  ["criaturas","planta_mecanica_frondoso","Planta mecánica: árbol máquina frondoso",[13.6,15.0,15.2],"Tronco de placas y mazos de cables con juntas, pistas de luz cian y hojas plateadas. Se arranca del suelo, camina sobre sus raíces de cables y grita abriendo las compuertas del tronco: aturde a AJ. En las calles laterales de la rama B (fábricas)."],
+  ["criaturas","planta_mecanica_pino","Planta mecánica: pino máquina",[15.7,16.2,15.7],"Pino de tronco de circuito, ramas encajadas con juntas, luces cian y ámbar y piñas. Más ligero y rápido que el frondoso, y de grito más agudo. Rama B."],
+  ["criaturas","planta_mecanica_gigante","Planta mecánica: pino gigante",[36.2,30.4,35.9],"Pino enorme a medio convertir: corteza roja, brazos mecánicos por ramas y raíces de madera y tubos. Solo uno, al fondo de la calle por la que se sube en la rama B: despierta de lejos, anda despacio y su grito, grave, aturde desde más lejos."],
+  ["criaturas","lobo_de_dos_cabezas","Lobo de dos cabezas",[12.3,16.5,31.7],"La muerte, en versión cíborg: pelaje casi negro y erizado, carne granate al aire con venas rojas que brillan, chips y placas en el cráneo, costillas de metal, patas delanteras con pistones, núcleo rojo en el hombro y escapes que echan humo. Solo aparece en su cinemática, aullando en una loma; aquí se ha creado aparte para fotografiarlo."],
+  ["criaturas","aracnido_escalador","Arácnido escalador",[4.5,1.6,4.2],"El que trepa por el rascacielos inclinado en la toma de la Puerta. Calavera de metal pálido con una docena de ojos de carne en la frente y mandíbula que castañetea, espinazo de anillos con pinchos y cola anillada, manto de carne con tentáculos que cuelgan, y seis patas mecánicas con pistones y la piel desgarrada que acaban en manos humanas de dedos largos (dos de ellas mecánicas) atadas con cuerda. Más pequeño que la máquina araña: cabe por una ventana, pero tiene que romperla. Se mueve a tirones: pasos muy rápidos, paradas en seco y un tambaleo de lado a lado con cada paso. Aquí se ha creado aparte, quieto en el suelo."],
+];
+const $ = id => document.getElementById(id);
+let cat = "vegetacion", i = 0, modo = "ps2";
+const deCat = c => M.filter(m => m[0] === c);
+const CARPETA = {ps1: "modelos", ps2: "modelos_ps2", ps3: "modelos_ps3"};
+const soloPS3 = m => m[5] === "ps3";   // fichas de detalle que solo existe en PS3: se ven igual con cualquier selector
+const ruta = m => `${CARPETA[soloPS3(m) ? "ps3" : modo]}/${m[0]}/${m[1]}.png`;
+const NOTA = {
+  ps1: "PS1: media resolución ampliada a píxeles, vértices que tiemblan, texturas de 64×64 sin filtrar y luz por vértice. El aspecto original.",
+  ps2: "PS2 (por defecto): resolución completa con antialiasing, texturas de 256×256 filtradas, luz por píxel con brillo húmedo en la carne y el doble de detalle en las mallas.",
+  ps3: "PS3: texturas de 512×512 con relieve (las venas abultan, la corteza y las juntas se hunden), sombras del sol, luz de cielo y rebote, contraluz en las hojas, resplandor, pelaje suave con capas de hebras y el triple de detalle.",
+};
+const PARES = [["01_suburbios","Suburbios, en el desierto"],["02_suburbios_casa","Casa de los suburbios"],["03_puerta","La puerta de la ciudad"],["08_centro_comercial","Centro comercial, solo con el faro"],["08b_atrio_subsuelos","Centro comercial: el hueco del atrio a los subsuelos"],["08c_galerias","Centro comercial: tres plantas de galerías y la claraboya rota"],["08d_supermercado","Centro comercial: el supermercado saqueado"],["08e_subsuelo_inundado","Centro comercial: el segundo subsuelo inundado, desde el primero"],["08f_patio_de_comidas","Centro comercial: patio de comidas y palmeras secas"],["09_tunel","Túnel de carne, de noche"],["12_bosque_ondulado","Bosque ondulado"],["13_horquillas","Las horquillas"],["17_corazon","Corazón espinoso, de noche"],["18_arbol","Árbol de carne, de noche"]];
+$("pares").innerHTML = PARES.map(([f, t]) => `<div class="par">${["ps1", "ps2", "ps3"].map(m =>
+  `<figure><img src="comparacion/${f}_${m}.png" alt="${t}, gráficos ${m.toUpperCase()}" loading="lazy"><figcaption>${t} · ${m.toUpperCase()}</figcaption></figure>`).join("")}</div>`).join("");
+
+function pintar() {
+  const l = deCat(cat), m = l[i];
+  $("foto").src = ruta(m);
+  $("foto").alt = `${m[2]}, visto desde dos ángulos`;
+  $("nombre").innerHTML = `${m[2]}<span>${C[m[0]]}</span>`;
+  $("medidas").innerHTML = `<b>${m[3].map(v => v.toLocaleString("es")).join(" × ")}</b> m`;
+  $("desc").textContent = m[4] + (soloPS3(m) && modo !== "ps3" ? " (Foto en PS3: en " + modo.toUpperCase() + " no existe.)" : "");
+  $("pos").textContent = `${i + 1} de ${l.length} en ${C[cat].toLowerCase()} · ${M.indexOf(m) + 1} de ${M.length} en total`;
+  for (const b of $("cats").children) b.setAttribute("aria-pressed", b.dataset.c === cat);
+  for (const b of document.querySelectorAll(".modo button")) b.setAttribute("aria-pressed", b.dataset.m === modo);
+  $("nota-modo").textContent = NOTA[modo];
+  [...$("tiras").querySelectorAll("img")].forEach((im, k) => im.src = ruta(deCat(cat)[k]));
+  [...$("tiras").children].forEach((b, k) => b.setAttribute("aria-current", k === i));
+  $("tiras").children[i].scrollIntoView({block: "nearest", inline: "nearest", behavior: "smooth"});
+  try { localStorage.setItem("dt-modelo", M.indexOf(m)); } catch (e) {}
+}
+function elegirCat(c, k = 0) {
+  cat = c; i = k;
+  $("tiras").innerHTML = deCat(c).map((m, n) =>
+    `<button data-i="${n}"><img src="${ruta(m)}" alt="" loading="lazy"><span>${m[2]}</span></button>`).join("");
+  pintar();
+}
+function mover(d) {
+  const g = M.indexOf(deCat(cat)[i]), n = (g + d + M.length) % M.length;
+  const m = M[n];
+  if (m[0] !== cat) elegirCat(m[0], deCat(m[0]).indexOf(m));
+  else { i = deCat(cat).indexOf(m); pintar(); }
+}
+
+$("cats").innerHTML = Object.entries(C).map(([c, n]) =>
+  `<button data-c="${c}" aria-pressed="false">${n} · ${deCat(c).length}</button>`).join("");
+$("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (b) elegirCat(b.dataset.c); });
+$("tiras").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { i = +b.dataset.i; pintar(); } });
+document.querySelector(".modo").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  modo = b.dataset.m;
+  try { localStorage.setItem("dt-modo", modo); } catch (e) {}
+  pintar();
+});
+try { const g = localStorage.getItem("dt-modo"); if (g in CARPETA) modo = g; } catch (e) {}
+$("ant").addEventListener("click", () => mover(-1));
+$("sig").addEventListener("click", () => mover(1));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") mover(-1);
+  if (e.key === "ArrowRight") mover(1);
+});
+
+let guardado = 0;
+try { guardado = +(localStorage.getItem("dt-modelo") || 0); } catch (e) {}
+const ini = M[guardado] || M[0];
+elegirCat(ini[0], deCat(ini[0]).indexOf(ini));
+}
+</script>
+</body>
+</html>
